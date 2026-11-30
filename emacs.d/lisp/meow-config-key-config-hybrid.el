@@ -72,9 +72,9 @@
 
   ;; Deletion & Editing
   ("c" . meow-change)
-  ("d" . meow-delete)
-  ("D" . meow-backward-delete)
-  ("s" . meow-kill)
+  ("x" . meow-delete)
+  ("X" . meow-backward-delete)
+  ("d" . meow-kill)
   ("r" . meow-replace)
 
   ;; Find & Search
@@ -94,7 +94,7 @@
   ("Y" . meow-sync-grab)
   ("p" . meow-yank)
   ("P" . meow-yank-pop)
-  ("x" . meow-grab)
+  ("v" . meow-grab)
   ("R" . meow-swap-grab)
 
   ;; Undo / History
@@ -102,7 +102,6 @@
   ("U" . meow-undo-in-selection)
 
   ;; Miscellaneous / State Controls
-  ("v" . meow-visit)
   ("q" . meow-quit)
   ("<escape>" . meow-cancel-selection)
   ("~" . meow-cancel-selection)
