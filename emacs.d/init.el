@@ -323,6 +323,18 @@ RECIPE can be a symbol for the package name or a list."
       (profiler-stop)
       (profiler-report))))
 
+(use-package frame
+  :config
+  (defun my-refresh-x-cursors ()
+	"Refresh X11 cursors.
+
+Run this when changing between displays."
+	(interactive)
+	(let ((orig x-pointer-shape))
+      (setq x-pointer-shape x-pointer-xterm)
+      (set-mouse-color (frame-parameter nil 'mouse-color))
+      (setq x-pointer-shape orig)
+      (set-mouse-color (frame-parameter nil 'mouse-color)))))
 ;;; Core Packages
 ;;;; Install
 (my-package-install-and-load undo-fu
@@ -549,7 +561,7 @@ RECIPE can be a symbol for the package name or a list."
   ;; (corfu-cycle t)                ;; Enable cycling for `corfu-next/previous'
   (corfu-auto t)                 ;; Enable auto completion
   ;; (corfu-separator ?\s)          ;; Orderless field separator
-  ;; (corfu-quit-at-boundary nil)   ;; Never quit at completion boundary
+  (corfu-quit-at-boundary nil)   ;; Never quit at completion boundary
   (corfu-quit-no-match 'separator)      ;; Never quit, even if there is no match
   ;; (corfu-preview-current nil)    ;; Disable current candidate preview
   ;; (corfu-preselect 'prompt)      ;; Preselect the prompt
@@ -660,16 +672,14 @@ RECIPE can be a symbol for the package name or a list."
 ;;;;; Emacs Lisp
 (use-package emacs
   :custom
-  (trusted-content (add-to-list 'trusted-content "~/.emacs.d/lisp/"))
+  (trusted-content (add-to-list 'trusted-content "~/.emacs.d/lisp/")))
+
+(use-package elisp-mode
   :hook
   (emacs-lisp-mode . flymake-mode)
   :config
-  (defun my-log-function (orig-fun &rest args)
-	"Log the call to ORIG-FUN and ARGS to *Messages*.
+  (setq elisp-flymake-byte-compile-load-path (append elisp-flymake-byte-compile-load-path load-path)))
 
-This is meant to be a :around advice to debug functions."
-	(message "log-function: (%s %s)" orig-fun args)
-	(apply orig-fun args)))
 ;;;;; Common Lisp
 (use-package slime
   :disabled
@@ -976,6 +986,14 @@ a line suffix opens at the start of the file or directory."
 	 user-emacs-directory)))
 ;;;; Variables
 (use-package org
+  :custom
+  (org-hide-leading-stars t)
+  (org-adapt-indentation t)
+  :bind
+  (("C-c l" . org-store-link)
+   ("C-c a" . org-agenda)
+   ("C-c c" . org-capture)
+   ("C-c b" . org-switchb))
   :config
   (setq org-directory (concat (my-gdrive-or-emacs-dir) "org/"))
   (defconst my/org-agenda-directory (concat org-directory "agenda/"))
