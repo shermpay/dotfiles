@@ -939,9 +939,9 @@ a line suffix opens at the start of the file or directory."
   :defer t
   :custom
   (notmuch-tagging-keys
-   `(("a" ,notmuch-archive-tags "Archive")
-	 ("u" ,notmuch-show-mark-read-tags "Mark read")
-	 ("A" ,(append notmuch-archive-tags notmuch-show-mark-read-tags) "Mark Read & Archive")
+   `(("a" notmuch-archive-tags "Archive")
+	 ("u" notmuch-show-mark-read-tags "Mark read")
+	 ("A" ("-unread" "-inbox") "Mark Read & Archive")
 	 ("f" ("+flagged") "Flag") ("s" ("+spam" "-inbox") "Mark as spam")
 	 ("d" ("+deleted" "-inbox") "Delete")))
 
