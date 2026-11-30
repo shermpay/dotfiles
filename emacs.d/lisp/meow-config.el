@@ -9,6 +9,13 @@
 
 ;;; Code:
 
+(defconst meow-config--standard-keys
+  (append '("<escape>"
+			"ESC"
+			"<space>"
+			"SPC")
+		  (mapcar #'char-to-string (number-sequence ?! ?~))))
+
 (defun meow-config-validate-keys (key-config)
   "Check that KEY-CONFIG is valid."
   (let ((required-states '(normal motion leader)))
@@ -35,8 +42,14 @@
 (defun meow-config-list-unused-keys (key-config)
   "Return a list of characters for unused keys in KEY-CONFIG."
   (let ((keybinds (alist-get 'normal key-config))
-        (available-keys (mapcar #'char-to-string (number-sequence ?\s ?~))))
+        (available-keys meow-config--standard-keys))
     (seq-difference available-keys (mapcar #'car keybinds))))
+
+(defun meow-config--unset-standard-keys (keymap)
+  "Unset all `meow-config--standard-keys' in KEYMAP."
+  (dolist (key meow-config--standard-keys)
+	(when (keymap-lookup keymap key)
+	  (keymap-unset keymap key t))))
 
 (defun meow-config-keys (key-config)
   "Configure meow key bindings using KEY-CONFIG."
@@ -44,6 +57,10 @@
   (dolist (state-config key-config)
     (let ((state (car state-config))
           (keys (cdr state-config)))
+	  ;; leader doesn't have it's own keymap, and is using `mode-specific-map'.
+	  ;; unbinding keys here would unbind "C-c" prefixed keys.
+	  (unless (eq state 'leader)
+		(meow-config--unset-standard-keys (alist-get state meow-keymap-alist)))
       (apply #'meow-define-keys
              state
              keys))))
@@ -60,6 +77,7 @@
 	(insert-file-contents key-config-file t)
 	(read (current-buffer))))
 
+;;; TODO: Use the meow-keymap-alist directly
 (defvar meow-config--current-key-config
   nil
   "The current key config.

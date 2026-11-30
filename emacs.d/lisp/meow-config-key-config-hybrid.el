@@ -1,11 +1,7 @@
 ;;; Complete Meow configuration compatible with Colemak-DH and QWERTY.
 ;;; Retains Evil-style HJKL navigation while binding all canonical Meow commands.
 ((motion
-  ("h" . meow-left)
-  ("j" . meow-next)
-  ("k" . meow-prev)
-  ("l" . meow-right)
-  ("<escape>" . ignore)
+  ("<escape>" . meow-last-buffer)
   )
  (leader
   ;; Canonical digit arguments
@@ -24,6 +20,7 @@
   ("?" . meow-cheatsheet)
   )
  (normal
+  ("SPC" . meow-keypad)
   ;; Numeric Expansions
   ("0" . meow-expand-0)
   ("1" . meow-expand-1)

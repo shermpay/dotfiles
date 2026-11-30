@@ -67,6 +67,8 @@ RECIPE can be a symbol for the package name or a list."
 
 (setq-default tab-width 4)
 (use-package simple
+  :bind
+  ("M-Z" . zap-up-to-char)
   :config
   (indent-tabs-mode -1))
 
@@ -352,13 +354,19 @@ Run this when changing between displays."
 
 (use-package undo-fu)
 
-
-
 (use-package meow
+  :defer t
   :custom
+  (meow-mode-state-list
+   '((conf-mode . normal) (fundamental-mode . insert) (help-mode . motion)
+	 (prog-mode . normal) (text-mode . normal)
+	 (notmuch-hello-mode . insert)
+	 (notmuch-search-mode . motion)))
   (meow-expand-hint-remove-delay 1.6)
   (meow-use-clipboard select-enable-clipboard))
+
 (use-package meow-config
+  :after meow
   :bind
   ("C-c `" . meow-normal-mode)
   :hook
