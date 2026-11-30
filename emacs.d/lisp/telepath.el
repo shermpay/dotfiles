@@ -26,13 +26,11 @@
 
 (require 'cl-lib)
 
-(when (featurep 'my-vterm)
-  (require 'my-vterm))
-
 (defvar telepath-exec-binary-path (concat (file-name-as-directory (getenv "HOME")) "bin/telepath_exec")
   "Path to a binary that executes commands on a remote host via SSH.
 
 The binary is expected to take argument in the following format [SSH ARGS...] -- CMD [CMD ARGS...]")
+
 (defvar telepath-ssh-binary-path "/usr/local/bin/ssh")
 (defvar telepath-process-format "*telepath-process[%s<ssh:%s>$ %s]*")
 

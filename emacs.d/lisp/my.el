@@ -19,11 +19,26 @@
 ;; along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ;;; Commentary:
-;; 
+;;
 
 (require 'cl-lib)
 
 ;;; Code:
+
+
+(defun my--slot-pats->app-pats (struct-type slot-pats)
+  "Return a sequence of `app` patterns for PCASE.
+
+STRUCT-TYPE is a type symbol of the struct.
+SLOT-PATS are the various slot names of the struct."
+  (seq-map (lambda (pat)
+			 `(app (lambda (struct) (cl-struct-slot-value ,struct-type ',pat struct))
+				   ,pat))
+		   slot-pats))
+
+(pcase-defmacro struct (struct-type &rest slot-pats)
+  `(and (pred ,(intern (concat (symbol-name (cadr struct-type)) "-p")))
+		,@(funcall #'my--slot-pats->app-pats struct-type slot-pats)))
 
 
 ;;; PROFILING
@@ -68,14 +83,14 @@ See COMPLETING-READ for PROMPT and COLLECTION details."
 
 See COMPLETING-READ for PROMPT and COLLECTION details."
   (unwind-protect
-      (let* ((end-time (current-time))
-             (end-time-str (format-time-string "%H:%M:%S:%3N" end-time))
-             (elapsed (format-time-string "%s" (time-subtract end-time my-completing-read-start-time))))
-        (with-current-buffer my-completing-read-profile-buffer
-          (goto-char (point-max))
-          (insert
-           ?\t (format "end-time=%s; elapsed=%ss" end-time-str elapsed) ?\n ?\n)))
-    (setq my-completing-read-start-time nil)))
+	  (let* ((end-time (current-time))
+			 (end-time-str (format-time-string "%H:%M:%S:%3N" end-time))
+			 (elapsed (format-time-string "%s" (time-subtract end-time my-completing-read-start-time))))
+		(with-current-buffer my-completing-read-profile-buffer
+		  (goto-char (point-max))
+		  (insert
+		   ?\t (format "end-time=%s; elapsed=%ss" end-time-str elapsed) ?\n ?\n)))
+	(setq my-completing-read-start-time nil)))
 
 (when nil
   (my-completing-read-profile-setup)
@@ -94,15 +109,15 @@ Uses the `dot` tool."
   (interactive)
   (let* ((file (buffer-file-name))
 		 (out-file (substring file 0 (- (length file) 4))))
-    (shell-command (concat "dot -Tpng " file " -o " out-file ".png"))))
+	(shell-command (concat "dot -Tpng " file " -o " out-file ".png"))))
 
 (defun my-reverse-pairs (list)
   "Reverse pairs in LIST."
   (cl-labels ((aux (list result)
 		(if (null list)
-		    result
+			result
 		  (aux (cl-rest (cdr list)) (cons (take 2 list) result)))))
-    (cl-reduce (lambda (x acc) (append x acc)) (aux list (list)))))
+	(cl-reduce (lambda (x acc) (append x acc)) (aux list (list)))))
 
 (defun my-reverse-char-pairs (beg end)
   "Reverse pairs of characters in a string from BEG to END."
@@ -110,9 +125,9 @@ Uses the `dot` tool."
 		   (list (region-beginning) (region-end))
 		 (list (point-min) (point-min))))
   (progn
-    (insert (concat (my-reverse-pairs
-		     (string-to-list (buffer-substring-no-properties beg end)))))
-    (delete-region beg end)))
+	(insert (concat (my-reverse-pairs
+			 (string-to-list (buffer-substring-no-properties beg end)))))
+	(delete-region beg end)))
 
 (cl-defun my-generate-characters (start end &key (prepend "") (append ""))
   "Generate a list of characters from START to END.
@@ -161,24 +176,17 @@ Prepend the string with PREPEND and append to the string with APPEND."
 
 	(add-to-list list-symbol value)))
 
-(defun my-duration-list->seconds (dur-list)
+(defsubst my-duration--pair->seconds (n unit)
   "Convert a DUR-LIST to an integer seconds.
 
 DUR-LIST is the an even length list of the form: (N UNIT...)"
-  (unless (cl-evenp (length dur-list))
-	(error "DUR-LIST is not even length: %s" dur-list))
-
-  (cl-flet ((to-seconds (n unit)
-			  (* n
-				 (cl-ecase unit
-				   ((seconds) 1)
-				   ((minutes) 60)
-				   ((hours) 3600)
-				   ((days) 86400)
-				   ((weeks) 604800)))))
-	(cl-loop
-	 for (n unit) on dur-list by #'cddr
-	 sum (to-seconds n unit))))
+  (* n
+	 (cl-ecase unit
+	   ((seconds) 1)
+	   ((minutes) 60)
+	   ((hours) 3600)
+	   ((days) 86400)
+	   ((weeks) 604800))))
 
 (defmacro my-duration (&rest args)
   "Convert ARGS to number of seconds.
@@ -188,7 +196,27 @@ ARGS is a sequence of N UNIT pairs where N is an integer and UNIT is a symbol.
 For example:
 
  (my-duration 1 seconds 2 minutes)"
-  `(my-duration-list->seconds ',args))
+  (unless (cl-evenp (length args))
+	(error "Length of args is not even: %s" args))
+  (cl-loop
+   for (n unit) on args by #'cddr
+   sum (my-duration--pair->seconds n unit)))
+
+
+(defun my-log-function (orig-fun &rest args)
+	"Log the call to ORIG-FUN and ARGS to *Messages*.
+
+This is meant to be a :around advice to debug functions."
+	(message "log-function: (%s %s)" orig-fun args)
+	(apply orig-fun args))
+
+(defun my-org-archive-current-file ()
+  (interactive)
+  (let* ((old-name (buffer-file-name))
+		 (archive-name (concat old-name "_archive")))
+	(rename-file old-name archive-name
+				 ;; request confirmation
+				 0)))
 
 
 (provide 'my)

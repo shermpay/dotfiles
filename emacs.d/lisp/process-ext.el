@@ -22,6 +22,7 @@
 ;;
 
 (require 'cl-lib)
+(require 'log)
 
 ;;; Code:
 (defun process-ext--auto-restart-sentinel (ps event)
@@ -36,8 +37,8 @@ See `(elisp) Sentinels'."
       (message "ps: %s is not a process-ext process; plist: %s" ps (process-plist ps))
     (let ((deadline (process-get ps :deadline)))
       (if (time-less-p deadline (current-time))
-          (message "ps: %s exceeded deadline: lisp-format=%s, human-readable=%s"
-                   ps deadline (format-time-string "%Y-%m-%d %T" deadline))
+          (message "ps: %s exceeded deadline: %s (lisp-format=%s)"
+                   ps (format-time-string "%Y-%m-%d %T" deadline) deadline)
         (cl-case (process-status ps)
           ;; TODO: When to remove from list.
           ;; TODO: Handle fail to start
@@ -45,7 +46,7 @@ See `(elisp) Sentinels'."
                                               :buffer (process-buffer ps)
                                               :command (process-command ps)
                                               :noquery nil
-                                              :sentinel #'process-ext--sentinel)))
+                                              :sentinel #'process-ext--auto-restart-sentinel)))
                     (set-process-plist new-ps (process-plist ps))
                     ps))
           (otherwise (message "process-ext-process: %s encountered event: %s"  ps event)))))))
@@ -62,8 +63,9 @@ BUFFER is the buffer (or `buffer-name') to associate with the process.
 COMMAND is a list starting with the program file name, followed by strings to
 give to the program as arguments.
 
-DURATION is the number of seconds to keep the process alive. The process isn't
-kill after duration, but if it exits after seconds, do not restart the process."
+DURATION is the number of seconds to keep the process alive.  The process isn't
+killed after duration, but if it exits after seconds, do not restart the
+process."
   (let* ((current-time-list t)
          (ps (make-process :name name
                            :buffer buffer

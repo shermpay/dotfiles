@@ -1,4 +1,4 @@
-;;; log.el --- Simple logging library
+;;; log.el --- Simple logging library  -*- lexical-binding: t; -*-
 
 ;;; Commentary:
 ;;
@@ -55,8 +55,8 @@
 (defun log-init ()
   "Initialize log."
   (setq log--buffer (find-file-noselect log-file
-                                           nil ; NOWARN
-                                           t ; RAWFILE
+                                        nil ; NOWARN
+                                        t ; RAWFILE
         ))
   (with-current-buffer log--buffer
     (read-only-mode)
