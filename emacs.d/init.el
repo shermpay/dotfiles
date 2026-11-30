@@ -762,7 +762,6 @@ Run this when changing between displays."
 
 
 ;;;; IBuffer/Imenu/dired sidebar?
-<<<<<<< HEAD
 (my-package-install-and-load imenu-list
                              magit
                              (majutsu :host github :repo "0WD0/majutsu")
@@ -938,7 +937,6 @@ a line suffix opens at the start of the file or directory."
 ;;;; notmuch (email)
 (use-package notmuch
   :defer t
-  :straight t
   :custom
   (notmuch-tagging-keys
    `(("a" ,notmuch-archive-tags "Archive")
@@ -965,7 +963,6 @@ a line suffix opens at the start of the file or directory."
 	(define-key notmuch-show-mode-map (kbd "B") #'my-notmuch-open-in-gmail)))
 
 (use-package ol-notmuch
-  :straight t
   :after (org notmuch)
   :bind
   ("C-c l" . org-store-link))
