@@ -363,12 +363,12 @@ Run this when changing between displays."
 	 (notmuch-hello-mode . insert)
 	 (notmuch-search-mode . motion)))
   (meow-expand-hint-remove-delay 1.6)
-  (meow-use-clipboard select-enable-clipboard))
+  (meow-use-clipboard select-enable-clipboard)
+  :bind
+  ("C-c `" . meow-normal-mode))
+
 
 (use-package meow-config
-  :after meow
-  :bind
-  ("C-c `" . meow-normal-mode)
   :hook
   (after-init-hook . meow-config-init))
 
